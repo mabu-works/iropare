@@ -128,17 +128,26 @@ const fileInput = $("fileInput");
 const dropZone = $("dropZone");
 dropZone.addEventListener("click", () => fileInput.click());
 dropZone.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fileInput.click();
+  }
 });
 fileInput.addEventListener("change", () => {
   handleImageFile(fileInput.files[0]);
   fileInput.value = "";
 });
 ["dragenter", "dragover"].forEach((type) => {
-  dropZone.addEventListener(type, (e) => { e.preventDefault(); dropZone.classList.add("is-dragover"); });
+  dropZone.addEventListener(type, (e) => {
+    e.preventDefault();
+    dropZone.classList.add("is-dragover");
+  });
 });
 ["dragleave", "drop"].forEach((type) => {
-  dropZone.addEventListener(type, (e) => { e.preventDefault(); dropZone.classList.remove("is-dragover"); });
+  dropZone.addEventListener(type, (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("is-dragover");
+  });
 });
 dropZone.addEventListener("drop", (e) => {
   const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
@@ -159,7 +168,11 @@ function loadFavorites() {
 
 // ⭐ お気に入りをlocalStorageへ保存する
 function saveFavorites() {
-  try { localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(favorites)); } catch (e) { /* 💾 保存できない環境では無視 */ }
+  try {
+    localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(favorites));
+  } catch (e) {
+    /* 💾 保存できない環境では無視 */
+  }
 }
 
 // ⭐ お気に入り一覧を描く
@@ -184,9 +197,15 @@ function renderFavorites() {
     meta.className = "fav-meta";
     const time = document.createElement("span");
     time.className = "fav-time";
-    time.textContent = new Date(fav.time).toLocaleString("ja-JP", {
-      month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"
-    }) + " ・ " + fav.colors.join(" ");
+    time.textContent =
+      new Date(fav.time).toLocaleString("ja-JP", {
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }) +
+      " ・ " +
+      fav.colors.join(" ");
 
     const loadBtn = document.createElement("button");
     loadBtn.type = "button";
@@ -246,7 +265,11 @@ $("clearFavoritesBtn").addEventListener("click", () => {
   }
   var current = root.getAttribute("data-theme");
   if (current !== "light" && current !== "dark") {
-    try { current = localStorage.getItem(Core.THEME_KEY); } catch (e) { current = null; }
+    try {
+      current = localStorage.getItem(Core.THEME_KEY);
+    } catch (e) {
+      current = null;
+    }
   }
   apply(current === "light" ? "light" : "dark");
   var btn = document.getElementById("themeToggle");
@@ -254,7 +277,11 @@ $("clearFavoritesBtn").addEventListener("click", () => {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       apply(next);
-      try { localStorage.setItem(Core.THEME_KEY, next); } catch (e) { /* 💾 保存できなくても切り替え自体は有効 */ }
+      try {
+        localStorage.setItem(Core.THEME_KEY, next);
+      } catch (e) {
+        /* 💾 保存できなくても切り替え自体は有効 */
+      }
     });
   }
 })();

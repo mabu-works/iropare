@@ -6,7 +6,6 @@
 // ブラウザでは window.IropareCore、Node では module.exports として使う。
 // ==========================================
 (function (global) {
-
   // ==========================================
   // 📦 定数
   // ==========================================
@@ -24,7 +23,9 @@
   // 🎨 色ユーティリティ
   // ==========================================
   // 🔧 値を指定範囲内に収める
-  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
+  }
 
   // 🎨 RGBをHEXに変換する（"#RRGGBB"、大文字）
   function rgbToHex(r, g, b) {
@@ -40,13 +41,28 @@
     const c = (1 - Math.abs(2 * l - 1)) * s;
     const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
     const m = l - c / 2;
-    let r = 0, g = 0, b = 0;
-    if (h < 60) { r = c; g = x; }
-    else if (h < 120) { r = x; g = c; }
-    else if (h < 180) { g = c; b = x; }
-    else if (h < 240) { g = x; b = c; }
-    else if (h < 300) { r = x; b = c; }
-    else { r = c; b = x; }
+    let r = 0,
+      g = 0,
+      b = 0;
+    if (h < 60) {
+      r = c;
+      g = x;
+    } else if (h < 120) {
+      r = x;
+      g = c;
+    } else if (h < 180) {
+      g = c;
+      b = x;
+    } else if (h < 240) {
+      g = x;
+      b = c;
+    } else if (h < 300) {
+      r = x;
+      b = c;
+    } else {
+      r = c;
+      b = x;
+    }
     return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
   }
 
@@ -55,13 +71,15 @@
     return {
       r: parseInt(hex.slice(1, 3), 16),
       g: parseInt(hex.slice(3, 5), 16),
-      b: parseInt(hex.slice(5, 7), 16)
+      b: parseInt(hex.slice(5, 7), 16),
     };
   }
 
   // 📏 2色のRGB距離（二乗和）を求める
   function colorDistance(a, b) {
-    const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+    const dr = a.r - b.r,
+      dg = a.g - b.g,
+      db = a.b - b.b;
     return dr * dr + dg * dg + db * db;
   }
 
@@ -69,9 +87,13 @@
   // 🎲 乱数（テストで差し替え可能）
   // ==========================================
   // 🎲 min以上max未満の乱数を返す
-  function rand(rng, min, max) { return min + rng() * (max - min); }
+  function rand(rng, min, max) {
+    return min + rng() * (max - min);
+  }
   // 🎲 min以上max以下の整数乱数を返す
-  function randInt(rng, min, max) { return Math.floor(rand(rng, min, max + 1)); }
+  function randInt(rng, min, max) {
+    return Math.floor(rand(rng, min, max + 1));
+  }
 
   // ==========================================
   // 🎨 パレット生成（HSLハーモニー）
@@ -90,25 +112,41 @@
     if (strategy === "analogous") {
       // ↔️ 基準色の前後30度ずつに広げる
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
-        hslList.push([baseHue + (i - 2) * 18, clamp(baseSat + randInt(rng, -12, 12), 25, 95), clamp(baseLight + (i - 2) * 7, 22, 85)]);
+        hslList.push([
+          baseHue + (i - 2) * 18,
+          clamp(baseSat + randInt(rng, -12, 12), 25, 95),
+          clamp(baseLight + (i - 2) * 7, 22, 85),
+        ]);
       }
     } else if (strategy === "complementary") {
       // 🔄 基準色とその補色（+180度）を交互に、明度を変えて並べる
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         const hue = i % 2 === 0 ? baseHue : baseHue + 180;
-        hslList.push([hue, clamp(baseSat + randInt(rng, -10, 10), 25, 95), clamp(baseLight + (i - 2) * 8, 22, 85)]);
+        hslList.push([
+          hue,
+          clamp(baseSat + randInt(rng, -10, 10), 25, 95),
+          clamp(baseLight + (i - 2) * 8, 22, 85),
+        ]);
       }
     } else if (strategy === "triadic") {
       // 🔺 120度ずつ離れた3色相を循環させる
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         const hue = baseHue + (i % 3) * 120;
-        hslList.push([hue, clamp(baseSat + randInt(rng, -10, 10), 25, 95), clamp(baseLight + (i - 2) * 6, 22, 85)]);
+        hslList.push([
+          hue,
+          clamp(baseSat + randInt(rng, -10, 10), 25, 95),
+          clamp(baseLight + (i - 2) * 6, 22, 85),
+        ]);
       }
     } else if (strategy === "split") {
       // 🔀 基準色 + 補色の両隣（150度・210度）
       const hues = [baseHue, baseHue + 150, baseHue + 210, baseHue, baseHue + 150];
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
-        hslList.push([hues[i], clamp(baseSat + randInt(rng, -10, 10), 25, 95), clamp(baseLight + (i - 2) * 7, 22, 85)]);
+        hslList.push([
+          hues[i],
+          clamp(baseSat + randInt(rng, -10, 10), 25, 95),
+          clamp(baseLight + (i - 2) * 7, 22, 85),
+        ]);
       }
     } else {
       // 🎨 モノクローム：色相を固定し、明度（と少しの彩度）を段階的に変える
@@ -127,7 +165,7 @@
     const scale = Math.min(1, SAMPLE_MAX / Math.max(naturalWidth, naturalHeight));
     return {
       width: Math.max(1, Math.round(naturalWidth * scale)),
-      height: Math.max(1, Math.round(naturalHeight * scale))
+      height: Math.max(1, Math.round(naturalHeight * scale)),
     };
   }
 
@@ -139,18 +177,29 @@
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
       if (a < 125) continue; // ほぼ透明な画素は除外
-      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const r = data[i],
+        g = data[i + 1],
+        b = data[i + 2];
       const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
       let bucket = buckets.get(key);
-      if (!bucket) { bucket = { count: 0, r: 0, g: 0, b: 0 }; buckets.set(key, bucket); }
+      if (!bucket) {
+        bucket = { count: 0, r: 0, g: 0, b: 0 };
+        buckets.set(key, bucket);
+      }
       bucket.count++;
-      bucket.r += r; bucket.g += g; bucket.b += b;
+      bucket.r += r;
+      bucket.g += g;
+      bucket.b += b;
     }
 
-    const averaged = Array.from(buckets.values()).map((bk) => ({
-      count: bk.count,
-      r: bk.r / bk.count, g: bk.g / bk.count, b: bk.b / bk.count
-    })).sort((x, y) => y.count - x.count);
+    const averaged = Array.from(buckets.values())
+      .map((bk) => ({
+        count: bk.count,
+        r: bk.r / bk.count,
+        g: bk.g / bk.count,
+        b: bk.b / bk.count,
+      }))
+      .sort((x, y) => y.count - x.count);
 
     // 🔍 頻度順に、既に選んだ色と近すぎないものを優先して選ぶ
     const picked = [];
@@ -183,7 +232,11 @@
   function parseFavorites(raw) {
     if (!raw) return [];
     let parsed;
-    try { parsed = JSON.parse(raw); } catch (e) { return []; }
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((f) => f && Array.isArray(f.colors) && f.colors.length > 0);
   }
@@ -196,11 +249,26 @@
   }
 
   const api = {
-    STORAGE_KEY, THEME_KEY, MAX_FAVORITES, IMAGE_COLOR_COUNT,
-    GENERATED_COLOR_COUNT, SAMPLE_MAX, MIN_DISTANCE, STRATEGIES, RANDOM_POOL,
-    clamp, rgbToHex, hslToHex, hexToRgb, colorDistance,
-    generatePalette, sampleSize, pickColorsFromPixels,
-    paletteToCopyText, parseFavorites, addFavorite
+    STORAGE_KEY,
+    THEME_KEY,
+    MAX_FAVORITES,
+    IMAGE_COLOR_COUNT,
+    GENERATED_COLOR_COUNT,
+    SAMPLE_MAX,
+    MIN_DISTANCE,
+    STRATEGIES,
+    RANDOM_POOL,
+    clamp,
+    rgbToHex,
+    hslToHex,
+    hexToRgb,
+    colorDistance,
+    generatePalette,
+    sampleSize,
+    pickColorsFromPixels,
+    paletteToCopyText,
+    parseFavorites,
+    addFavorite,
   };
 
   if (typeof module !== "undefined" && module.exports) {

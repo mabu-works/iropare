@@ -12,7 +12,8 @@ const Core = require("../js/color-core.js");
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -22,8 +23,11 @@ function mulberry32(seed) {
 // 🎨 テスト用に HEX を HSL へ戻す
 function hexToHsl(hex) {
   const { r, g, b } = Core.hexToRgb(hex);
-  const rn = r / 255, gn = g / 255, bn = b / 255;
-  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  const rn = r / 255,
+    gn = g / 255,
+    bn = b / 255;
+  const max = Math.max(rn, gn, bn),
+    min = Math.min(rn, gn, bn);
   const l = (max + min) / 2;
   if (max === min) return { h: 0, s: 0, l: l * 100 };
   const d = max - min;
@@ -37,7 +41,7 @@ function hexToHsl(hex) {
 
 // 📐 色相の符号つき差（-180〜180）
 function signedHueDiff(a, b) {
-  return (((a - b) % 360) + 540) % 360 - 180;
+  return ((((a - b) % 360) + 540) % 360) - 180;
 }
 
 const HEX_RE = /^#[0-9A-F]{6}$/;
@@ -116,8 +120,10 @@ test("analogous hues step by 18 degrees around the base", () => {
   const colors = Core.generatePalette("analogous", mulberry32(3));
   const hues = colors.map((hex) => hexToHsl(hex).h);
   for (let i = 0; i < 5; i++) {
-    assert.ok(Math.abs(signedHueDiff(hues[i], hues[2] + (i - 2) * 18)) <= 3,
-      `i=${i} hue=${hues[i]} base=${hues[2]}`);
+    assert.ok(
+      Math.abs(signedHueDiff(hues[i], hues[2] + (i - 2) * 18)) <= 3,
+      `i=${i} hue=${hues[i]} base=${hues[2]}`,
+    );
   }
 });
 
@@ -201,17 +207,29 @@ test("pickColorsFromPixels skips nearly transparent pixels", () => {
 
 test("pickColorsFromPixels averages colors inside one quantization bucket", () => {
   // 248 と 255 はどちらも >>3 で 31 のバケット → 平均 251.5 → 252
-  const data = pixels([[248, 0, 0, 255, 1], [255, 0, 0, 255, 1]]);
+  const data = pixels([
+    [248, 0, 0, 255, 1],
+    [255, 0, 0, 255, 1],
+  ]);
   assert.deepEqual(Core.pickColorsFromPixels(data), ["#FC0000"]);
   // 8 と 15 も同じバケット（>>3 = 1）→ 平均 11.5 → 12
-  const data2 = pixels([[8, 0, 0, 255, 1], [15, 0, 0, 255, 1]]);
+  const data2 = pixels([
+    [8, 0, 0, 255, 1],
+    [15, 0, 0, 255, 1],
+  ]);
   assert.deepEqual(Core.pickColorsFromPixels(data2), ["#0C0000"]);
 });
 
 test("pickColorsFromPixels orders by frequency and caps at 6", () => {
   const corners = [
-    [0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255],
-    [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 255, 255]
+    [0, 0, 0],
+    [255, 0, 0],
+    [0, 255, 0],
+    [0, 0, 255],
+    [255, 255, 0],
+    [255, 0, 255],
+    [0, 255, 255],
+    [255, 255, 255],
   ];
   const spec = corners.map(([r, g, b], i) => [r, g, b, 255, 8 - i]); // 件数は 8..1 の降順
   const colors = Core.pickColorsFromPixels(pixels(spec));
@@ -221,7 +239,10 @@ test("pickColorsFromPixels orders by frequency and caps at 6", () => {
 
 test("pickColorsFromPixels thins near colors first, then backfills by frequency", () => {
   // 近い色同士（距離の二乗 225 < 1600）だけの画像では、間引き後に補充されて両方出る
-  const data = pixels([[255, 0, 0, 255, 5], [250, 10, 10, 255, 4]]);
+  const data = pixels([
+    [255, 0, 0, 255, 5],
+    [250, 10, 10, 255, 4],
+  ]);
   assert.deepEqual(Core.pickColorsFromPixels(data), ["#FF0000", "#FA0A0A"]);
 });
 
@@ -230,7 +251,7 @@ test("pickColorsFromPixels prefers a distant color over a near one", () => {
   const data = pixels([
     [255, 0, 0, 255, 10],
     [250, 10, 10, 255, 8],
-    [0, 0, 255, 255, 6]
+    [0, 0, 255, 255, 6],
   ]);
   assert.deepEqual(Core.pickColorsFromPixels(data), ["#FF0000", "#0000FF", "#FA0A0A"]);
 });
@@ -239,7 +260,10 @@ test("pickColorsFromPixels prefers a distant color over a near one", () => {
 // 📋 コピー形式
 // ==========================================
 test("paletteToCopyText joins HEX codes with single spaces", () => {
-  assert.equal(Core.paletteToCopyText(["#FF0000", "#00FF00", "#0000FF"]), "#FF0000 #00FF00 #0000FF");
+  assert.equal(
+    Core.paletteToCopyText(["#FF0000", "#00FF00", "#0000FF"]),
+    "#FF0000 #00FF00 #0000FF",
+  );
   assert.equal(Core.paletteToCopyText(["#FF0000"]), "#FF0000");
   assert.equal(Core.paletteToCopyText([]), "");
 });
@@ -257,11 +281,11 @@ test("parseFavorites tolerates broken data and filters invalid entries", () => {
     { colors: [], time: 200 },
     { time: 300 },
     null,
-    { colors: ["#00FF00", "#0000FF"], time: 400 }
+    { colors: ["#00FF00", "#0000FF"], time: 400 },
   ]);
   assert.deepEqual(Core.parseFavorites(raw), [
     { colors: ["#FF0000"], time: 100 },
-    { colors: ["#00FF00", "#0000FF"], time: 400 }
+    { colors: ["#00FF00", "#0000FF"], time: 400 },
   ]);
 });
 
@@ -271,7 +295,7 @@ test("addFavorite prepends without mutating and caps at MAX_FAVORITES", () => {
   assert.equal(before.length, 1); // 元の配列は不変
   assert.deepEqual(after, [
     { colors: ["#222222"], time: 2 },
-    { colors: ["#111111"], time: 1 }
+    { colors: ["#111111"], time: 1 },
   ]);
 
   let list = [];

@@ -5,7 +5,7 @@
 ## 構成
 
 - Web 版: 素の HTML / CSS / JavaScript の静的サイト + PWA（ビルドなし、依存なし）
-  - `index.html`（画面）/ `style.css`（スタイル）/ `app.js`（DOM 配線）
+  - `index.html`（画面）/ `css/style.css`（スタイル）/ `js/app.js`（DOM 配線）
   - `js/color-core.js`（色変換・生成・抽出・保存形式の純粋ロジック、Node でも読み込み可能）
   - `sw.js`（Service Worker）/ `manifest.webmanifest` / `icons/`
 - Windows 版: `windows/`（.NET 8 / WinForms、単一フォーム）。Web 版と同じ方式の生成・抽出に加え、画面の色を拾うスポイトを持つ

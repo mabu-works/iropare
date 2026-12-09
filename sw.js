@@ -2,32 +2,38 @@
 // ⚙️ サービスワーカー（オフラインキャッシュ）
 // ==========================================
 // 📦 キャッシュ名
-const CACHE_NAME = "iropare-v2";
+const CACHE_NAME = "iropare-v3";
 // 📦 起動時にキャッシュへ入れる主要ファイル
 const CORE = [
   "./",
   "./index.html",
-  "./style.css",
+  "./css/style.css",
   "./js/color-core.js",
-  "./app.js",
+  "./js/app.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
 ];
 
 // 📦 インストール時に主要ファイルをキャッシュする
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE))
+      .then(() => self.skipWaiting()),
   );
 });
 
 // 🧹 有効化時に古いキャッシュを削除する
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+      )
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -43,6 +49,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
       });
-    })
+    }),
   );
 });
