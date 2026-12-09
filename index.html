@@ -10,43 +10,40 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>
-// 🌙 保存済みテーマを先読みして適用する（ちらつき防止）
 try {
   var savedTheme = localStorage.getItem("iropare-theme");
   if (savedTheme === "light" || savedTheme === "dark") {
     document.documentElement.setAttribute("data-theme", savedTheme);
   }
-} catch (e) { /* 💾 テーマ保存が使えない環境ではダークを既定にする */ }
+} catch (e) { /* テーマ保存が使えない環境ではダークを既定にする */ }
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- 🧭 上部ナビゲーション -->
-<nav class="topbar">
-  <div class="wrap topbar-in">
-    <a class="brand" href="#top">いろぱれ</a>
-    <span class="topbar-links">
-      <a href="#generate-sec">生成</a>
-      <a href="#extract-sec">画像から抽出</a>
-      <a href="#favorites-sec">お気に入り</a>
-      <button type="button" class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え">🌙</button>
-    </span>
-  </div>
-</nav>
+<a class="skip-link" href="#main">本文へスキップ</a>
 
-<!-- 🎨 サイトヘッダー -->
-<header class="site-header" id="top">
-  <div class="wrap">
+<header class="site-header">
+  <nav class="topbar" aria-label="サイト">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#top">いろぱれ</a>
+      <span class="topbar-links">
+        <a href="#generate-sec">生成</a>
+        <a href="#extract-sec">画像から抽出</a>
+        <a href="#favorites-sec">お気に入り</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え">ライト</button>
+      </span>
+    </div>
+  </nav>
+  <div class="wrap hero" id="top">
     <p class="eyebrow">COLOR PALETTE</p>
     <h1>いろぱれ</h1>
     <p class="tagline">カラーパレットツール</p>
   </div>
 </header>
 
-<main class="wrap">
-  <!-- 🖼️ 現在のパレット -->
-  <section class="card">
-    <h2>現在のパレット</h2>
+<main class="wrap" id="main">
+  <section class="card" aria-labelledby="palette-heading">
+    <h2 id="palette-heading">現在のパレット</h2>
     <div id="paletteArea" class="palette" aria-live="polite"></div>
     <p id="copyMsg" class="note" aria-live="polite"></p>
     <div class="actions">
@@ -56,9 +53,8 @@ try {
     <p class="note">色をクリックすると、その色のHEXコードをコピーします。</p>
   </section>
 
-  <!-- 🎨 パレットを生成する -->
-  <section class="card" id="generate-sec">
-    <h2>パレットを生成する</h2>
+  <section class="card" id="generate-sec" aria-labelledby="generate-heading">
+    <h2 id="generate-heading">パレットを生成する</h2>
     <div class="controls">
       <label for="strategySelect">調和のタイプ</label>
       <select id="strategySelect">
@@ -76,9 +72,8 @@ try {
     <p class="note">HSL色空間で色相の関係を計算し、彩度・明度に変化をつけて5色のパレットを作ります。</p>
   </section>
 
-  <!-- 📷 画像から色を抽出する -->
-  <section class="card" id="extract-sec">
-    <h2>画像から色を抽出する</h2>
+  <section class="card" id="extract-sec" aria-labelledby="extract-heading">
+    <h2 id="extract-heading">画像から色を抽出する</h2>
     <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="画像ファイルを選ぶ">
       <p class="drop-main">ここに画像をドラッグ＆ドロップ</p>
       <p class="note">またはクリックしてファイルを選択（PNG / JPEG など）</p>
@@ -91,9 +86,8 @@ try {
     <p class="note">画像はブラウザ内でのみ処理され、サーバーには送信されません。Canvasで縮小サンプリングし、色の出現頻度をもとに代表色を約6色抽出します。</p>
   </section>
 
-  <!-- ⭐ お気に入り -->
-  <section class="card" id="favorites-sec">
-    <h2>お気に入り</h2>
+  <section class="card" id="favorites-sec" aria-labelledby="favorites-heading">
+    <h2 id="favorites-heading">お気に入り</h2>
     <div id="favoritesList" class="favorites"></div>
     <p id="favoritesEmpty" class="note">まだお気に入りはありません。「お気に入りに保存」で現在のパレットを残せます。</p>
     <div class="actions">
@@ -103,17 +97,22 @@ try {
   </section>
 </main>
 
-<!-- 📄 フッター -->
-<footer class="site-footer wrap">
-  <p>いろぱれ — 画像とパレットはブラウザ内でのみ処理されます</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">いろぱれ</p>
+    <p class="footer-desc">画像から色を抽出したり、調和のとれたカラーパレットを生成できるツール。画像とパレットはブラウザ内でのみ処理されます。</p>
+    <nav class="footer-nav" aria-label="フッター">
+      <a href="#generate-sec">生成</a>
+      <a href="#extract-sec">画像から抽出</a>
+      <a href="#favorites-sec">お気に入り</a>
+    </nav>
+  </div>
 </footer>
 
-<!-- 🖼️ 画像抽出の作業用キャンバス -->
 <canvas id="workCanvas" hidden></canvas>
 <script src="js/color-core.js"></script>
 <script src="app.js"></script>
 <script>
-// ⚙️ サービスワーカーを登録する
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});

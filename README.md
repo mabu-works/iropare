@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| バージョン | 1.0.0 |
+| バージョン | 1.1.0 |
 | 状態 | 公開中 |
 | 公開先 | [iropare.vercel.app](https://iropare.vercel.app) |
 | 実装 | 素の HTML / CSS / JavaScript（ビルド不要の静的サイト）＋ Windows 版（.NET 8 / WinForms） |
@@ -49,7 +49,7 @@
 
 - 素の HTML / CSS / JavaScript のみ。外部リソース・ライブラリ不使用、フォントはシステムの日本語フォントスタック。
 - 画像処理はすべてブラウザ内で行われ、サーバーには何も送信されません。お気に入りも localStorage のみに保存されます。
-- Service Worker（sw.js）が同一オリジンの GET をキャッシュします（キャッシュ名: iropare-v1）。
+- Service Worker（sw.js）が同一オリジンの GET をキャッシュします（キャッシュ名: iropare-v2）。
 - 色変換・生成・抽出の純粋ロジックは `js/color-core.js` に分離し、Node の標準テスト（`npm test`、依存なし）で検証しています。
 
 ## 📁 ファイル構成

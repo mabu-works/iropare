@@ -242,7 +242,7 @@ $("clearFavoritesBtn").addEventListener("click", () => {
   function apply(theme) {
     root.setAttribute("data-theme", theme);
     var btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = theme === "light" ? "☀️" : "🌙";
+    if (btn) btn.textContent = theme === "light" ? "ダーク" : "ライト";
   }
   var current = root.getAttribute("data-theme");
   if (current !== "light" && current !== "dark") {
